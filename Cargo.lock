@@ -15,6 +15,7 @@ dependencies = [
 name = "athan-core"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "salah",
 ]
 
@@ -23,6 +24,7 @@ name = "athan-daemon"
 version = "0.1.0"
 dependencies = [
  "athan-core",
+ "chrono",
 ]
 
 [[package]]

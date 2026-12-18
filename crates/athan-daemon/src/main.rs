@@ -1,20 +1,42 @@
-use athan_core::{next_prayer, Prayer};
+use athan_core::{next_prayer, prayer_times, Location, Preset};
+use chrono::{Local, Timelike};
 
 fn main() {
-    // Still fake times for now. Step 2b replaces these with real ones.
-    let times = [5 * 60, 12 * 60, 15 * 60, 17 * 60 + 5, 18 * 60 + 30];
-    let now = 18 * 60;
-
-    let (prayer, minutes) = next_prayer(now, times);
-    println!("Next prayer: {:?} in {} minutes", prayer, minutes);
-
-    // A match must cover all five prayers, or it won't compile.
-    let arabic = match prayer {
-        Prayer::Fajr => "الفجر",
-        Prayer::Dhuhr => "الظهر",
-        Prayer::Asr => "العصر",
-        Prayer::Maghrib => "المغرب",
-        Prayer::Isha => "العشاء",
+    let erbil = Location {
+        latitude: 36.19,
+        longitude: 44.01,
     };
-    println!("{}", arabic);
+    let now = Local::now();
+
+    let times = match prayer_times(now.date_naive(), erbil, Preset::Kurdistan) {
+        Ok(times) => times,
+        Err(error) => {
+            eprintln!("Could not calculate prayer times: {}", error);
+            return;
+        }
+    };
+
+    // Convert each UTC time into "minutes since midnight" in local time.
+    let local_minutes = times.map(|t| {
+        let local = t.with_timezone(&Local);
+        local.hour() * 60 + local.minute()
+    });
+
+    for (prayer, minutes) in athan_core::Prayer::ALL.iter().zip(local_minutes.iter()) {
+        println!(
+            "{:<8} {:02}:{:02}",
+            format!("{:?}", prayer),
+            minutes / 60,
+            minutes % 60
+        );
+    }
+
+    let now_minutes = now.hour() * 60 + now.minute();
+    let (prayer, minutes_left) = next_prayer(now_minutes, local_minutes);
+    println!(
+        "\nNext: {:?} in {}h {}m",
+        prayer,
+        minutes_left / 60,
+        minutes_left % 60
+    );
 }
