@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["crates/athan-core", "crates/athan-daemon"]
+
+[workspace.package]
+license = "GPL-3.0-or-later"
+edition = "2021"
