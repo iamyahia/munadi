@@ -1,0 +1,8 @@
+[package]
+name = "athan-core"
+version = "0.1.0"
+license.workspace = true
+edition.workspace = true
+
+[dependencies]
+salah = "0.7.6"
