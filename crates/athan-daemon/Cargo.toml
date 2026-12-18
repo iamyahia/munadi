@@ -7,3 +7,4 @@ edition.workspace = true
 [dependencies]
 athan-core = { path = "../athan-core" }
 chrono = "0.4.46"
+notify-rust = "4.19.0"
